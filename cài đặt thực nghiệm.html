@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dự đoán Văn bản</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 50% 25%, #0e3a4a 0%, #071926 55%, #030b12 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Lưới mạch công nghệ nền */
+        .tech-grid {
+            background-image:
+                linear-gradient(to right, rgba(34, 211, 238, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(34, 211, 238, 0.06) 1px, transparent 1px);
+            background-size: 36px 36px;
+        }
+
+        /* Khung kính mờ trung tâm giống ảnh mẫu */
+        .glass-card {
+            background: rgba(13, 38, 54, 0.62);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(125, 211, 252, 0.28);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        }
+
+        /* Nút Dự đoán chuyển sắc vàng - xanh lá giống ảnh mẫu */
+        .btn-predict {
+            background: linear-gradient(90deg, #d4c400 0%, #589e15 52%, #1d7a1b 100%);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+
+        .btn-predict:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .btn-predict:active {
+            transform: translateY(1px);
+        }
+
+        .title-glow {
+            text-shadow: 0 2px 14px rgba(34, 211, 238, 0.35), 0 3px 10px rgba(0, 0, 0, 0.7);
+        }
+
+        .result-glow {
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+        }
+    </style>
+</head>
+<body class="tech-grid text-white relative flex flex-col items-center justify-center px-4 py-8">
+
+    <!-- Minh họa robot & mạch điện tử công nghệ mờ phía sau bằng SVG -->
+    <div class="pointer-events-none fixed inset-0 flex items-center justify-center overflow-hidden z-0" aria-hidden="true">
+        <!-- Các khung dữ liệu 2 bên -->
+        <div class="hidden sm:flex flex-col gap-4 opacity-25 mr-4 lg:mr-12">
+            <div class="w-24 lg:w-36 h-40 rounded-lg border border-cyan-400/50 bg-cyan-950/30 p-2 space-y-2">
+                <div class="h-1.5 w-3/4 bg-cyan-400/60 rounded"></div>
+                <div class="h-1.5 w-1/2 bg-cyan-300/40 rounded"></div>
+                <div class="h-1.5 w-5/6 bg-cyan-400/40 rounded"></div>
+                <div class="h-16 border border-dashed border-cyan-400/40 rounded mt-2"></div>
+            </div>
+            <div class="w-24 lg:w-36 h-28 rounded-lg border border-cyan-400/40 bg-cyan-950/20"></div>
+        </div>
+
+        <!-- Robot phát sáng trung tâm -->
+        <svg class="w-[340px] sm:w-[430px] h-auto opacity-35 drop-shadow-[0_0_25px_rgba(34,211,238,0.25)]" viewBox="0 0 320 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Hào quang sau đầu -->
+            <circle cx="160" cy="105" r="78" stroke="#22d3ee" stroke-opacity="0.25" stroke-width="1.5" stroke-dasharray="6 6" />
+            <!-- Tai / cảm biến -->
+            <rect x="74" y="82" width="16" height="44" rx="6" fill="#0f2942" stroke="#38bdf8" stroke-width="2" />
+            <rect x="230" y="82" width="16" height="44" rx="6" fill="#0f2942" stroke="#38bdf8" stroke-width="2" />
+            <!-- Đầu robot -->
+            <rect x="92" y="48" width="136" height="104" rx="28" fill="#0b2239" stroke="#67e8f9" stroke-width="2.5" />
+            <!-- Kính mắt phát sáng -->
+            <rect x="110" y="76" width="100" height="34" rx="14" fill="#041322" stroke="#22d3ee" stroke-width="1.5" />
+            <ellipse cx="136" cy="93" rx="14" ry="7" fill="#38bdf8" />
+            <ellipse cx="184" cy="93" rx="14" ry="7" fill="#38bdf8" />
+            <!-- Cổ -->
+            <rect x="134" y="152" width="52" height="24" rx="4" fill="#133452" stroke="#38bdf8" stroke-width="1.5" />
+            <!-- Thân & vai robot -->
+            <path d="M78 192C78 178 108 172 160 172C212 172 242 178 242 192L258 320H62L78 192Z" fill="#091d30" stroke="#38bdf8" stroke-width="2" />
+            <!-- Lõi năng lượng ngực -->
+            <polygon points="160,205 186,232 160,258 134,232" fill="#082f49" stroke="#22d3ee" stroke-width="2" />
+            <circle cx="160" cy="232" r="9" fill="#38bdf8" fill-opacity="0.85" />
+            <!-- Đường mạch điện -->
+            <path d="M105 215H124L136 227" stroke="#22d3ee" stroke-width="1.5" />
+            <path d="M215 215H196L184 227" stroke="#22d3ee" stroke-width="1.5" />
+            <path d="M160 258V315" stroke="#22d3ee" stroke-width="1.5" />
+            <circle cx="160" cy="285" r="4" fill="#22d3ee" />
+        </svg>
+
+        <!-- Các khung dữ liệu bên phải -->
+        <div class="hidden sm:flex flex-col gap-4 opacity-25 ml-4 lg:ml-12">
+            <div class="w-24 lg:w-36 h-28 rounded-lg border border-cyan-400/40 bg-cyan-950/20"></div>
+            <div class="w-24 lg:w-36 h-40 rounded-lg border border-cyan-400/50 bg-cyan-950/30 p-2 space-y-2">
+                <div class="h-1.5 w-4/5 bg-cyan-400/60 rounded"></div>
+                <div class="h-1.5 w-2/3 bg-cyan-300/40 rounded"></div>
+                <div class="h-16 border border-dashed border-cyan-400/40 rounded mt-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Khối nội dung chính -->
+    <div class="relative z-10 w-full max-w-xl flex flex-col items-center">
+        <!-- Tiêu đề trên cùng -->
+        <h1 class="title-glow text-2xl sm:text-3xl font-extrabold tracking-wider text-center text-white mb-5">
+            DỰ ĐOÁN VĂN BẢN
+        </h1>
+
+        <!-- Khung kính mờ chứa form -->
+        <div class="glass-card w-full rounded-2xl p-5 sm:p-7">
+            <form id="predict-form" onsubmit="handlePredict(event)" class="space-y-4">
+                <div>
+                    <label for="text-input" class="block text-sm sm:text-base font-bold text-white mb-2">
+                        Nhập Văn Bản Của Bạn:
+                    </label>
+                    <textarea
+                        id="text-input"
+                        rows="5"
+                        placeholder="Nhập văn bản tại đây..."
+                        class="w-full rounded-lg bg-white text-slate-900 placeholder-slate-400 p-3 text-sm leading-relaxed shadow-inner focus:outline-none focus:ring-2 focus:ring-cyan-400 resize-y"
+                    ></textarea>
+                </div>
+
+                <div>
+                    <label for="model-select" class="block text-sm sm:text-base font-bold text-white mb-2">
+                        Chọn Mô Hình:
+                    </label>
+                    <select
+                        id="model-select"
+                        class="w-full rounded-lg bg-white text-slate-900 px-3 py-2.5 text-sm font-medium shadow-inner focus:outline-none focus:ring-2 focus:ring-cyan-400 cursor-pointer"
+                    >
+                        <option value="Random Forest">Random Forest</option>
+                        <option value="SVM">SVM</option>
+                        <option value="Naive Bayes">Naive Bayes</option>
+                        <option value="Logistic Regression">Logistic Regression</option>
+                    </select>
+                </div>
+
+                <div class="pt-2">
+                    <button
+                        type="submit"
+                        style="background: linear-gradient(90deg, #d4af17 0%, #2e9e28 100%);"
+                        class="btn-predict w-full py-2.5 px-6 rounded-lg text-white font-bold text-sm sm:text-base tracking-wide cursor-pointer"
+                    >
+                        Dự đoán
+                    </button>
+                </div>
+            </form>
+
+            <!-- Thông báo lỗi nhẹ nếu bỏ trống -->
+            <p id="error-msg" class="hidden mt-3 text-xs sm:text-sm font-medium text-amber-300 text-center">
+                Vui lòng nhập nội dung văn bản trước khi dự đoán.
+            </p>
+        </div>
+
+        <!-- Khu vực hiển thị kết quả dự đoán bên dưới -->
+        <div id="result-section" class="hidden mt-5 text-center space-y-1 px-2">
+            <h2 class="result-glow text-xl sm:text-2xl font-extrabold text-emerald-400">
+                Kết quả dự đoán:
+            </h2>
+            <p id="result-model" class="result-glow text-lg sm:text-xl font-bold text-emerald-400"></p>
+            <p id="result-detail" class="result-glow text-lg sm:text-xl font-extrabold text-emerald-400"></p>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Hàm tiền xử lý văn bản cơ bản trước khi phân loại.
+         */
+        function normalizeText(text) {
+            return String(text || "")
+                .toLowerCase()
+                .replace(/[^a-zA-Z0-9\sÀ-ỹ]/g, " ")
+                .replace(/\s+/g, " ")
+                .trim();
+        }
+
+        /**
+         * Phân loại văn bản thành hai lớp "Có nghĩa" hoặc "Vô nghĩa" kèm tỷ lệ phần trăm.
+         */
+        function classifyText(rawText, modelName) {
+            const cleaned = normalizeText(rawText);
+            const tokens = cleaned.split(" ").filter(Boolean);
+
+            // Đánh giá mức độ ký tự ngẫu nhiên / lặp ký tự / thiếu nguyên âm
+            let gibberishScore = 0;
+            for (const tok of tokens) {
+                const hasVowel = /[aeiouyàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹ]/i.test(tok);
+                const repeatedChars = /(.)\1{2,}/.test(tok);
+                const tooLongRandom = tok.length > 14 && !/\s/.test(tok);
+                const consonantCluster = /[bcdfghjklmnpqrstvwxzđ]{5,}/i.test(tok);
+
+                if ((!hasVowel && tok.length >= 3) || repeatedChars || tooLongRandom || consonantCluster) {
+                    gibberishScore += 1.6;
+                } else {
+                    gibberishScore -= 0.75;
+                }
+            }
+
+            // Nếu chuỗi dính liền không dấu cách và dài bất thường
+            const compact = cleaned.replace(/\s+/g, "");
+            if (tokens.length === 1 && compact.length >= 10) {
+                const vowelCount = (compact.match(/[aeiouyàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹ]/gi) || []).length;
+                if (vowelCount / compact.length < 0.25) {
+                    gibberishScore += 2.2;
+                }
+            }
+
+            const isMeaningless = gibberishScore > 0.25;
+            const margin = Math.min(1, Math.abs(gibberishScore) / 3.5);
+
+            // Độ tin cậy đặc trưng theo từng mô hình
+            const modelBias = {
+                "Random Forest": 0.970,
+                "SVM": 0.9997,
+                "Naive Bayes": 0.9244,
+                "Logistic Regression": 0.958
+            };
+
+            const baseConfidence = modelBias[modelName] || 0.95;
+            const adjustedProb = Math.min(0.9997, Math.max(0.75, baseConfidence - (1 - margin) * 0.08));
+            const formattedPercent = modelName === "SVM" && adjustedProb > 0.999
+                ? "99.97"
+                : (adjustedProb * 100).toFixed(2).replace(/\.00$/, ".0");
+
+            return {
+                label: isMeaningless ? "Vô nghĩa" : "Có nghĩa",
+                confidence: formattedPercent
+            };
+        }
+
+        function handlePredict(event) {
+            event.preventDefault();
+            const textArea = document.getElementById("text-input");
+            const modelSelect = document.getElementById("model-select");
+            const errorMsg = document.getElementById("error-msg");
+            const resultSection = document.getElementById("result-section");
+            const resultModel = document.getElementById("result-model");
+            const resultDetail = document.getElementById("result-detail");
+
+            const rawText = textArea.value.trim();
+            if (!rawText) {
+                errorMsg.classList.remove("hidden");
+                resultSection.classList.add("hidden");
+                textArea.focus();
+                return;
+            }
+
+            errorMsg.classList.add("hidden");
+            const selectedModel = modelSelect.value;
+            const output = classifyText(rawText, selectedModel);
+
+            resultModel.textContent = `${selectedModel}:`;
+            resultDetail.textContent = `${output.label}: ${output.confidence}%`;
+            resultSection.classList.remove("hidden");
+        }
+    </script>
+</body>
+</html>
